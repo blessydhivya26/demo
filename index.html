@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Personal Budget Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      padding: 10px;
+      font-size: 14px;
+    }
+    button {
+      background: #007BFF;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 8px;
+      background: #e9ecef;
+    }
+    .transactions {
+      margin-top: 20px;
+    }
+    .transaction {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+    .income {
+      color: green;
+    }
+    .expense {
+      color: red;
+    }
+    .alert {
+      color: red;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Personal Budget Tracker</h1>
+    <form id="transactionForm">
+      <input type="text" id="description" placeholder="Description" required>
+      <input type="number" id="amount" placeholder="Amount" required>
+      <select id="category">
+        <option value="">Select Category</option>
+        <option value="Food">Food</option>
+        <option value="Transport">Transport</option>
+        <option value="Entertainment">Entertainment</option>
+        <option value="Salary">Salary</option>
+        <option value="Other">Other</option>
+      </select>
+      <select id="type">
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+      <button type="submit">Add Transaction</button>
+    </form>
+
+    <div class="summary">
+      <div>Total Income: <span id="totalIncome">₹0</span></div>
+      <div>Total Expenses: <span id="totalExpenses">₹0</span></div>
+      <div>Net Balance: <span id="netBalance">₹0</span></div>
+    </div>
+    <div class="alert" id="alertBox"></div>
+
+    <div class="transactions" id="transactionsList"></div>
+  </div>
+
+  <script>
+    // === Variables ===
+    let currentBalance = 0; // changes as transactions happen
+    const currencySymbol = "₹"; // fixed value
+    const categories = ["Food", "Transport", "Entertainment", "Salary", "Other"]; // fixed list
+    var legacyExample = "This is var (old scope style)"; // demonstrating var
+
+    // === Data Structures ===
+    let transactions = []; // Array to store objects
+    let selectedTransaction = null; // Null when nothing is selected
+    let uninitializedVar; // Undefined variable
+
+    // === DOM Elements ===
+    const form = document.getElementById("transactionForm");
+    const descriptionInput = document.getElementById("description");
+    const amountInput = document.getElementById("amount");
+    const categoryInput = document.getElementById("category");
+    const typeInput = document.getElementById("type");
+    const transactionsList = document.getElementById("transactionsList");
+    const totalIncomeEl = document.getElementById("totalIncome");
+    const totalExpensesEl = document.getElementById("totalExpenses");
+    const netBalanceEl = document.getElementById("netBalance");
+    const alertBox = document.getElementById("alertBox");
+
+    // === Event Listener ===
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const description = descriptionInput.value.trim();
+      const amount = Number(amountInput.value);
+      const category = categoryInput.value;
+      const type = typeInput.value;
+
+      // === Logical Operators for Validation ===
+      if (amount > 0 && category !== "") {
+        const transaction = {
+          id: Date.now(),
+          description: description || "No description",
+          amount: amount,
+          type: type, // "income" or "expense"
+          category: category,
+          date: new Date().toLocaleDateString()
+        };
+
+        transactions.push(transaction);
+        updateUI();
+        form.reset();
+      } else {
+        alertBox.textContent = "Please enter a valid amount and category!";
+        setTimeout(() => alertBox.textContent = "", 2000);
+      }
+    });
+
+    // === Functions ===
+    function updateUI() {
+      let totalIncome = 0;
+      let totalExpenses = 0;
+
+      transactionsList.innerHTML = "";
+
+      transactions.forEach(tx => {
+        const div = document.createElement("div");
+        div.classList.add("transaction");
+        div.innerHTML = `
+          <span>${tx.date} - ${tx.description} (${tx.category})</span>
+          <span class="${tx.type}">${tx.type === "income" ? "+" : "-"}${currencySymbol}${tx.amount}</span>
+        `;
+        transactionsList.appendChild(div);
+
+        // === Mathematical Operators ===
+        if (tx.type === "income") {
+          totalIncome += tx.amount;
+        } else {
+          totalExpenses += tx.amount;
+        }
+      });
+
+      currentBalance = totalIncome - totalExpenses;
+
+      // === Assignment Operators ===
+      totalIncomeEl.textContent = currencySymbol + totalIncome;
+      totalExpensesEl.textContent = currencySymbol + totalExpenses;
+      netBalanceEl.textContent = currencySymbol + currentBalance;
+
+      // === Comparison Operator for Alerts ===
+      if (totalExpenses > totalIncome) {
+        alertBox.textContent = "⚠ Overspending Alert: Expenses exceed income!";
+      } else {
+        alertBox.textContent = "";
+      }
+    }
+  </script>
+</body>
+</html>
